@@ -34,7 +34,7 @@ While `roar` captures your work locally, connecting it to a GLaaS (Global Lineag
 - Publishing: `roar register`, `roar put` and `roar label sync`, including anonymous publishing.
 - Private and project lineage: lookups return only public lineage.
 
-For these, GLaaS answers with HTTP 403 and roar prints the read-only message.
+For these, GLaaS answers with HTTP 403. Publishing commands print the read-only message; `roar login` shows only the HTTP 403.
 
 ## Installation
 
@@ -289,7 +289,7 @@ To register SSH auth with GLaaS:
 Authenticate with GLaaS and store your global login state for attributed publishing and project access. By default, `roar login` starts a browser/device login flow and can then unlock private or project-scoped publication in repositories that use `roar scope`.
 
 > [!NOTE]
-> GLaaS is [read-only](#glaas-is-read-only), so `roar login` prints the read-only message instead of signing you in.
+> GLaaS is [read-only](#glaas-is-read-only), so `roar login` fails with `Failed to start GLaaS device login: HTTP 403` instead of signing you in.
 
 ```bash
 roar login
