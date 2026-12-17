@@ -14,7 +14,27 @@ roar run <command>            # track a run — then `roar dag` to see it
 
 By identifying files based on their actual content rather than their names, it ensures you can always trace a result back to the exact inputs and code that produced it. This gives you reliable reproducibility and a clear history of your artifacts, all derived naturally from your workflow.
 
-While `roar` captures your work locally, connecting it to a GLaaS (Global Lineage-as-a-Service) server like [glaas.ai](https://glaas.ai) allows you to publish your lineage graphs to a shared global registry for easy visualization and collaboration. Now your team can search for any artifact by its hash to see exactly how it was made and generate the precise commands needed to reproduce it on another machine.
+While `roar` captures your work locally, connecting it to a GLaaS (Global Lineage-as-a-Service) server like [glaas.ai](https://glaas.ai) allows you to publish your lineage graphs to a shared global registry for easy visualization and collaboration. Now your team can search for any artifact by its hash to see exactly how it was made and generate the precise commands needed to reproduce it on another machine. GLaaS is currently [read-only](#glaas-is-read-only).
+
+## GLaaS is read-only
+
+> [!IMPORTANT]
+> GLaaS is now read-only. Sign-in and publishing are turned off; public lineage stays browsable at glaas.ai.
+
+**What still works:**
+
+- Local tracking: `roar init`, `roar run`, `roar build`, `roar dag`, `roar reproduce`, `roar label` and the other local commands don't need GLaaS.
+- Public lineage lookups from GLaaS: `roar show <hash>`, `roar diff` and `roar reproduce <hash>` still find artifacts and lineage that were published publicly.
+- `roar get`: it downloads from cloud storage and doesn't use GLaaS.
+- Browsing public lineage at [glaas.ai](https://glaas.ai).
+
+**What doesn't:**
+
+- Signing in: `roar login`, `roar auth test`, and registering an SSH key at glaas.ai.
+- Publishing: `roar register`, `roar put` and `roar label sync`, including anonymous publishing.
+- Private and project lineage: lookups return only public lineage.
+
+For these, GLaaS answers with HTTP 403. Publishing commands print the read-only message; `roar login` shows only the HTTP 403.
 
 ## Installation
 
@@ -249,6 +269,9 @@ Use for setup that should run before the main pipeline (compiling, installing).
 
 Manage SSH-key-based GLaaS registration settings.
 
+> [!NOTE]
+> GLaaS is [read-only](#glaas-is-read-only): SSH keys can't be registered at glaas.ai, and `roar auth test` gets the read-only message.
+
 ```bash
 roar auth register    # Show SSH public key for registration
 roar auth test        # Test connection to GLaaS server
@@ -264,6 +287,9 @@ To register SSH auth with GLaaS:
 ### `roar login`
 
 Authenticate with GLaaS and store your global login state for attributed publishing and project access. By default, `roar login` starts a browser/device login flow and can then unlock private or project-scoped publication in repositories that use `roar scope`.
+
+> [!NOTE]
+> GLaaS is [read-only](#glaas-is-read-only), so `roar login` fails with `Failed to start GLaaS device login: HTTP 403` instead of signing you in.
 
 ```bash
 roar login
@@ -365,7 +391,7 @@ roar label show artifact ./outputs/model.pt
 roar label history dag current
 roar label history artifact <artifact-hash>
 
-# Sync local user-managed labels to GLaaS
+# Sync local user-managed labels to GLaaS (off while GLaaS is read-only)
 roar label sync
 roar label sync job @2
 roar label sync artifact ./outputs/model.pt --dry-run
@@ -393,6 +419,9 @@ Labels are stored locally by default. You can explicitly reconcile current local
 ### `roar register`
 
 Register session, job, step, or artifact lineage with GLaaS.
+
+> [!NOTE]
+> GLaaS is [read-only](#glaas-is-read-only), so `roar register` prints the read-only message instead of publishing.
 
 Publishing an unchanged copy of an artifact preserves its earlier producer steps,
 including when a packaging command reads back the files it just copied.
@@ -430,6 +459,9 @@ Override per command with `--public` or `--private`. Use `--anonymous` on `roar 
 ### `roar put`
 
 Upload artifacts to cloud storage and register lineage with GLaaS.
+
+> [!NOTE]
+> GLaaS is [read-only](#glaas-is-read-only), so the GLaaS registration step of `roar put` fails with the read-only message.
 
 ```bash
 roar put model.pt s3://bucket/models/ -m "Final model"
@@ -577,6 +609,11 @@ All data is stored locally in `.roar/roar.db` (SQLite). The database includes:
 Add `.roar/` to your `.gitignore` (roar offers to do this during `roar init`).
 
 ## GLaaS Server
+
+> [!IMPORTANT]
+> GLaaS is now read-only: sign-in and publishing, including anonymous
+> publishing, are turned off. See [GLaaS is read-only](#glaas-is-read-only)
+> for what still works. The steps below describe GLaaS as it worked before.
 
 GLaaS (Global Lineage-as-a-Service) is the shared registry roar publishes to
 with `roar register` and `roar put`. It's hosted at
